@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff0f6" />
+      <stop offset="48%" stop-color="#fce4f2" />
+      <stop offset="100%" stop-color="#ede4ff" />
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="45%" r="45%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#ffd1e8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff8fb8" />
+      <stop offset="100%" stop-color="#c084fc" />
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)" />
+  <circle cx="640" cy="340" r="360" fill="url(#glow1)" />
+  <circle cx="200" cy="140" r="80" fill="#ffd8ea" fill-opacity="0.45" />
+  <circle cx="1090" cy="580" r="110" fill="#dcc8ff" fill-opacity="0.45" />
+  <!-- Sparkles -->
+  <path d="M290 210L296 226L312 232L296 238L290 254L284 238L268 232L284 226Z" fill="#f472b6" fill-opacity="0.65" />
+  <path d="M980 180L986 196L1002 202L986 208L980 224L974 208L958 202L974 196Z" fill="#a855f7" fill-opacity="0.55" />
+  <path d="M940 500L945 512L957 517L945 522L940 534L935 522L923 517L935 512Z" fill="#fb7185" fill-opacity="0.6" />
+  <path d="M330 510L335 522L347 527L335 532L330 544L325 532L313 527L325 522Z" fill="#c084fc" fill-opacity="0.65" />
+  <!-- Center glass card frame -->
+  <rect x="270" y="160" width="740" height="400" rx="36" fill="#ffffff" fill-opacity="0.68" stroke="#f9a8d4" stroke-width="2" />
+  <!-- Crown icon -->
+  <path d="M598 258L588 218L618 238L640 205L662 238L692 218L682 258H598Z" fill="#ffd875" stroke="#d977a6" stroke-width="3" stroke-linejoin="round" />
+  <rect x="598" y="262" width="84" height="9" rx="4.5" fill="url(#ribbon)" />
+  <text x="640" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="48" font-weight="700" fill="#831843">Princess Saloni’s Birthday Film</text>
+  <text x="640" y="395" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#9d174d" opacity="0.85">28 November 2026 • Made With Love &amp; Pookie Magic</text>
+  <rect x="480" y="438" width="320" height="52" rx="26" fill="url(#ribbon)" />
+  <text x="640" y="471" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="600" fill="#ffffff">Tap Play to Watch Your Surprise</text>
+</svg>

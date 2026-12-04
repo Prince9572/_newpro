@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460" fill="none">
+  <rect width="400" height="460" rx="24" fill="#fffafd" />
+  <rect x="20" y="20" width="360" height="340" rx="18" fill="#ffe6f2" />
+  <circle cx="200" cy="190" r="105" fill="#fff5fa" />
+  <path d="M150 205C150 175 182 162 200 185C218 162 250 175 250 205C250 238 200 265 200 265C200 265 150 238 150 205Z" fill="#ff8ab8" />
+  <path d="M164 142L157 116L181 130L200 107L219 130L243 116L236 142H164Z" fill="#ffd97d" stroke="#d4729d" stroke-width="3" stroke-linejoin="round" />
+  <text x="200" y="410" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#9d174d">Sweetest Pookie Vibes 🎀</text>
+</svg>
