@@ -1,142 +1,105 @@
-import React, { useEffect, useRef, useState } from 'react';
-import FloatingBackdrop from './components/FloatingBackdrop';
-import StageProgress from './components/StageProgress';
-import MusicPlayerBar from './components/MusicPlayerBar';
-import WelcomeStage from './pages/WelcomeStage';
-import LetterStage from './pages/LetterStage';
-import QuizStage from './pages/QuizStage';
-import ScratchStage from './pages/ScratchStage';
-import VideoStage from './pages/VideoStage';
-import FinaleStage from './pages/FinaleStage';
-import { BIRTHDAY_CONFIG } from './data/birthdayConfig';
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider } from './context/ToastContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { DataProvider } from './context/DataContext';
+import Layout from './components/Layout';
+import AuthPage from './pages/AuthPage';
+import OnboardingPage from './pages/OnboardingPage';
+import PosPage from './pages/PosPage';
+import ProductsPage from './pages/ProductsPage';
+import DiscountsPage from './pages/DiscountsPage';
+import TokensPage from './pages/TokensPage';
+import TokenDisplayPage from './pages/TokenDisplayPage';
+import OrdersPage from './pages/OrdersPage';
+import CustomersPage from './pages/CustomersPage';
+import DashboardPage from './pages/DashboardPage';
+import SettingsPage from './pages/SettingsPage';
+
+function ProtectedShell({ installPrompt, onInstall }) {
+  const { user, activeShop, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--surface-bg)] text-brand">
+        <Loader2 className="w-8 h-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) return <Navigate to="/auth" replace />;
+  if (!activeShop) return <Navigate to="/onboarding" replace />;
+
+  return (
+    <DataProvider>
+      <Layout installPrompt={installPrompt} onInstall={onInstall}>
+        <Routes>
+          <Route path="/" element={<Navigate to="/pos" replace />} />
+          <Route path="/pos" element={<PosPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/discounts" element={<DiscountsPage />} />
+          <Route path="/tokens" element={<TokensPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/customers" element={<CustomersPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/pos" replace />} />
+        </Routes>
+      </Layout>
+    </DataProvider>
+  );
+}
+
+function AuthRoute() {
+  const { user, activeShop, loading } = useAuth();
+  if (loading) return null;
+  if (user) return <Navigate to={activeShop ? '/pos' : '/onboarding'} replace />;
+  return <AuthPage />;
+}
+
+function OnboardingRoute() {
+  const { user, activeShop, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/auth" replace />;
+  if (activeShop) return <Navigate to="/pos" replace />;
+  return <OnboardingPage />;
+}
 
 export default function App() {
-  const [currentStage, setCurrentStage] = useState(1);
-  const [highestUnlocked, setHighestUnlocked] = useState(1);
-
-  const audioRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [volume, setVolume] = useState(0.55);
+  const [installPrompt, setInstallPrompt] = useState(null);
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.volume = isMuted ? 0 : volume;
-  }, [volume, isMuted]);
+    const handler = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
 
-  const startMusic = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    try {
-      audio.volume = isMuted ? 0 : volume;
-      await audio.play();
-      setIsPlaying(true);
-    } catch {
-      setIsPlaying(false);
-    }
-  };
-
-  const toggleMusicPlay = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) {
-      await startMusic();
-    } else {
-      audio.pause();
-      setIsPlaying(false);
-    }
-  };
-
-  const toggleMute = () => {
-    setIsMuted((prev) => !prev);
-  };
-
-  const handleVolumeChange = (nextVolume) => {
-    setVolume(nextVolume);
-    if (nextVolume > 0 && isMuted) {
-      setIsMuted(false);
-    }
-  };
-
-  const goToStage = (stageNumber) => {
-    setCurrentStage(stageNumber);
-    setHighestUnlocked((prev) => Math.max(prev, stageNumber));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleOpenSurprise = () => {
-    startMusic();
-    goToStage(2);
-  };
-
-  const handleReplaySurprise = () => {
-    setCurrentStage(1);
-    setHighestUnlocked(1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
   };
 
   return (
-    <div className="min-h-screen relative flex flex-col pb-24">
-      {/* Hidden looping birthday melody element (only plays after user interaction) */}
-      <audio
-        ref={audioRef}
-        src={BIRTHDAY_CONFIG.media.musicSrc}
-        loop
-        preload="metadata"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-      />
-
-      <FloatingBackdrop />
-
-      <header className="relative z-20 pt-2">
-        <StageProgress
-          currentStage={currentStage}
-          highestUnlocked={highestUnlocked}
-          onSelectStage={(stageId) => {
-            if (stageId <= highestUnlocked) {
-              setCurrentStage(stageId);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-          }}
-        />
-      </header>
-
-      <main className="flex-1 flex items-center justify-center relative z-10 py-2">
-        {currentStage === 1 && (
-          <WelcomeStage onOpenSurprise={handleOpenSurprise} />
-        )}
-        {currentStage === 2 && (
-          <LetterStage onNext={() => goToStage(3)} />
-        )}
-        {currentStage === 3 && (
-          <QuizStage onNext={() => goToStage(4)} />
-        )}
-        {currentStage === 4 && (
-          <ScratchStage onNext={() => goToStage(5)} />
-        )}
-        {currentStage === 5 && (
-          <VideoStage
-            onNext={() => goToStage(6)}
-            musicIsPlaying={isPlaying}
-            onStartMusic={startMusic}
-            onToggleMusic={toggleMusicPlay}
-          />
-        )}
-        {currentStage === 6 && (
-          <FinaleStage onReplay={handleReplaySurprise} />
-        )}
-      </main>
-
-      <MusicPlayerBar
-        isPlaying={isPlaying}
-        isMuted={isMuted}
-        volume={volume}
-        onTogglePlay={toggleMusicPlay}
-        onToggleMute={toggleMute}
-        onVolumeChange={handleVolumeChange}
-      />
-    </div>
+    <ThemeProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/auth" element={<AuthRoute />} />
+              <Route path="/onboarding" element={<OnboardingRoute />} />
+              <Route path="/display/:shopId" element={<TokenDisplayPage />} />
+              <Route path="/*" element={<ProtectedShell installPrompt={installPrompt} onInstall={handleInstall} />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 }
